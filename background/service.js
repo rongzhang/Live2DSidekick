@@ -53,12 +53,31 @@ async function handleChat(request, sendResponse) {
       return;
     }
     
-    // 流式响应：使用 ReadableStream 透传
+    // 流式响应：使用 Port 逐块转发
     if (stream && response.body) {
-      sendResponse({
-        stream: true,
-        reader: response.body,
-      });
+      const port = chrome.runtime.connect({ name: 'stream' });
+      
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) {
+            port.postMessage({ done: true });
+            port.disconnect();
+            break;
+          }
+          // 将 Uint8Array 转为字符串发送（可序列化）
+          const text = decoder.decode(value, { stream: true });
+          port.postMessage({ chunk: text });
+        }
+      } catch (err) {
+        port.postMessage({ error: err.message });
+        port.disconnect();
+      }
+      
+      sendResponse({ stream: true, port: true });
     } else {
       const data = await response.json();
       sendResponse(data);
