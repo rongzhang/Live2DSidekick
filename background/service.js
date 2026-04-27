@@ -73,8 +73,14 @@ async function handleChat(request, sendResponse) {
       });
 
       if (!port) {
+        reader.cancel();
         return;
       }
+
+      // Cancel reader if panel disconnects mid-stream
+      port.onDisconnect.addListener(() => {
+        reader.cancel();
+      });
 
       try {
         while (true) {
