@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live2DSidekick 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="options-container">
+    <h1>⚙️ Live2DSidekick 设置</h1>
+    
+    <!-- 连接设置 -->
+    <section class="option-section">
+      <h2>🔗 连接设置</h2>
+      <div class="option-group">
+        <label for="api-base">Hermes API 地址</label>
+        <input type="text" id="api-base" placeholder="http://127.0.0.1:8642/v1">
+        <span class="hint">默认: http://127.0.0.1:8642/v1</span>
+      </div>
+      <div class="option-group">
+        <label for="api-key">API Key</label>
+        <input type="password" id="api-key" placeholder="your-secret-key">
+        <span class="hint">与 Hermes Agent 的 API_SERVER_KEY 一致</span>
+      </div>
+    </section>
+
+    <!-- TTS 设置 -->
+    <section class="option-section">
+      <h2>🔊 TTS 语音播报</h2>
+      <div class="option-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="tts-enabled">
+          <span class="toggle-slider"></span>
+          启用 TTS 语音播报
+        </label>
+        <span class="hint">使用浏览器内置语音合成（默认关闭）</span>
+      </div>
+      <div class="option-group">
+        <label for="tts-lang">语言</label>
+        <select id="tts-lang"></select>
+      </div>
+      <div class="option-group">
+        <label for="tts-voice">音色</label>
+        <select id="tts-voice"></select>
+      </div>
+      <div class="option-group">
+        <label for="tts-volume">音量: <span id="tts-volume-value">80</span>%</label>
+        <input type="range" id="tts-volume" min="0" max="100" value="80">
+      </div>
+      <div class="option-group">
+        <label for="tts-pitch">音调: <span id="tts-pitch-value">120</span>%</label>
+        <input type="range" id="tts-pitch" min="0" max="200" value="120">
+      </div>
+      <div class="option-group">
+        <label for="tts-rate">语速: <span id="tts-rate-value">100</span>%</label>
+        <input type="range" id="tts-rate" min="10" max="300" value="100">
+      </div>
+      <div class="option-group">
+        <label for="tts-preset">角色预设</label>
+        <select id="tts-preset">
+          <option value="">自定义</option>
+          <option value="活泼少女">活泼少女</option>
+          <option value="温柔姐姐">温柔姐姐</option>
+          <option value="正太少年">正太少年</option>
+          <option value="沉稳大叔">沉稳大叔</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <button id="tts-test" class="btn">🔊 播放测试语音</button>
+      </div>
+    </section>
+
+    <!-- 情绪分析设置 -->
+    <section class="option-section">
+      <h2>😊 情绪分析</h2>
+      <div class="option-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="emotion-enabled">
+          <span class="toggle-slider"></span>
+          启用情绪分析
+        </label>
+        <span class="hint">根据回复内容驱动 Live2D 表情（默认关闭）</span>
+      </div>
+      <div class="option-group">
+        <label for="emotion-mode">分析模式</label>
+        <select id="emotion-mode">
+          <option value="keyword">关键词匹配（本地）</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Live2D 设置 -->
+    <section class="option-section">
+      <h2>🎭 Live2D 形象</h2>
+      <div class="option-group">
+        <label for="live2d-source">模型来源</label>
+        <select id="live2d-source">
+          <option value="builtin">内置模型</option>
+          <option value="custom">自定义 URL</option>
+        </select>
+      </div>
+      <div class="option-group" id="builtin-model-group">
+        <label for="live2d-model">内置模型</label>
+        <select id="live2d-model">
+          <option value="shizuku">shizuku（活泼少女）</option>
+          <option value="koharu">koharu（俏皮女孩）</option>
+          <option value="haruto">haruto（阳光男孩）</option>
+          <option value="hijiki">hijiki（萌系黑猫）</option>
+          <option value="wanko">wanko（可爱柴犬）</option>
+        </select>
+      </div>
+      <div class="option-group" id="custom-url-group" style="display: none;">
+        <label for="live2d-custom-url">自定义模型 URL</label>
+        <input type="text" id="live2d-custom-url" placeholder="https://example.com/model.model.json">
+      </div>
+      <div class="option-group">
+        <label for="live2d-width">显示宽度: <span id="live2d-width-value">100</span>px</label>
+        <input type="range" id="live2d-width" min="60" max="200" value="100">
+      </div>
+      <div class="option-group">
+        <label for="live2d-height">显示高度: <span id="live2d-height-value">120</span>px</label>
+        <input type="range" id="live2d-height" min="80" max="250" value="120">
+      </div>
+    </section>
+
+    <!-- 保存按钮 -->
+    <div class="actions">
+      <button id="save-btn" class="btn btn-primary">💾 保存设置</button>
+      <span id="save-status" class="save-status"></span>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
