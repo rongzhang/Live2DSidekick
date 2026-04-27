@@ -139,6 +139,11 @@ class SidekickPanel {
     this.statusText.textContent = '连接中...';
     
     chrome.runtime.sendMessage({ type: 'health' }, (response) => {
+      if (chrome.runtime.lastError) {
+        this.statusDot.className = 'status-dot disconnected';
+        this.statusText.textContent = '离线';
+        return;
+      }
       if (response && response.ok) {
         this.statusDot.className = 'status-dot';
         this.statusText.textContent = '在线';
@@ -211,6 +216,10 @@ class SidekickPanel {
         stream: true,
         conversation_id: this.conversationId,
       }, (response) => {
+        if (chrome.runtime.lastError) {
+          resolve({ error: true, message: chrome.runtime.lastError.message });
+          return;
+        }
         resolve(response);
       });
     });

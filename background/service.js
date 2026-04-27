@@ -11,6 +11,25 @@ async function getApiConfig() {
   };
 }
 
+// Parse SSE chunk and extract content token
+function parseSSEChunk(rawText) {
+  const tokens = [];
+  const lines = rawText.split('\n');
+  for (const line of lines) {
+    if (!line.startsWith('data: ')) continue;
+    const data = line.slice(6);
+    if (data === '[DONE]') continue;
+    try {
+      const parsed = JSON.parse(data);
+      const token = parsed.choices?.[0]?.delta?.content;
+      if (token) tokens.push(token);
+    } catch {
+      // Ignore malformed JSON lines
+    }
+  }
+  return tokens.join('');
+}
+
 // Handle chat request - forward to Hermes API
 async function handleChat(request, sendResponse) {
   const { apiBase, apiKey } = await getApiConfig();
@@ -50,12 +69,10 @@ async function handleChat(request, sendResponse) {
       return;
     }
 
-    // Streaming: panel creates a port, we stream chunks to it
+    // Streaming: parse SSE and forward extracted content
     if (stream && response.body) {
-      // Notify panel immediately that streaming started
       sendResponse({ stream: true });
 
-      // Read and forward chunks via the port the panel will connect to
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
 
@@ -68,7 +85,6 @@ async function handleChat(request, sendResponse) {
           }
         };
         chrome.runtime.onConnect.addListener(onConnect);
-        // Timeout after 5 seconds
         setTimeout(() => resolve(null), 5000);
       });
 
@@ -77,7 +93,6 @@ async function handleChat(request, sendResponse) {
         return;
       }
 
-      // Cancel reader if panel disconnects mid-stream
       port.onDisconnect.addListener(() => {
         reader.cancel();
       });
@@ -90,8 +105,11 @@ async function handleChat(request, sendResponse) {
             port.disconnect();
             break;
           }
-          const text = decoder.decode(value, { stream: true });
-          port.postMessage({ chunk: text });
+          const rawText = decoder.decode(value, { stream: true });
+          const content = parseSSEChunk(rawText);
+          if (content) {
+            port.postMessage({ chunk: content });
+          }
         }
       } catch (err) {
         port.postMessage({ error: err.message });
@@ -113,7 +131,7 @@ async function handleChat(request, sendResponse) {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === 'chat') {
     handleChat(request, sendResponse);
-    return true; // Keep message channel open for async response
+    return true;
   }
 
   if (request.type === 'health') {
