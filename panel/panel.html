@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live2DSidekick</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="sidekick-panel">
+    <!-- 左侧 Live2D 角色栏 -->
+    <aside class="character-sidebar">
+      <div id="live2d-container"></div>
+      <div class="emotion-badge" id="emotion-badge">
+        <span class="emotion-dot"></span>
+        <span class="emotion-text">中性</span>
+      </div>
+      <div class="character-controls">
+        <button id="tts-toggle" class="control-btn" title="TTS 开关">🔊</button>
+        <button id="emotion-toggle" class="control-btn" title="情绪分析开关">😊</button>
+      </div>
+    </aside>
+
+    <!-- 右侧聊天区域 -->
+    <main class="chat-area">
+      <!-- 头部 -->
+      <header class="chat-header">
+        <div class="header-info">
+          <h1>Hermes Agent</h1>
+          <span id="connection-status" class="status-dot"></span>
+          <span id="status-text">连接中...</span>
+        </div>
+        <button id="settings-btn" class="header-btn" title="设置">⚙️</button>
+      </header>
+
+      <!-- 消息列表 -->
+      <div id="messages" class="messages-container">
+        <div class="message system">
+          👋 和 Hermes 打个招呼吧~
+        </div>
+      </div>
+
+      <!-- 输入区 -->
+      <div class="input-area">
+        <textarea
+          id="message-input"
+          placeholder="说点什么..."
+          rows="1"
+          maxlength="2000"
+        ></textarea>
+        <button id="send-btn" class="send-btn" title="发送">➤</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 脚本加载 -->
+  <script src="../lib/tts.js"></script>
+  <script src="../lib/live2d.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
